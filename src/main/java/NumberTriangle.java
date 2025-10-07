@@ -1,4 +1,6 @@
 import java.io.*;
+import java.util.List;
+import java.util.ArrayList;
 
 /**
  * This is the provided NumberTriangle class to be used in this coding task.
@@ -88,9 +90,18 @@ public class NumberTriangle {
      *
      */
     public int retrieve(String path) {
-        // TODO implement this method
-        return -1;
+        NumberTriangle current = this;
+        for (int i = 0; i < path.length(); i++) {
+            char character = path.charAt(i);
+            if (character == 'l') {
+                current = current.left;
+            } else if (character == 'r') {
+                current = current.right;
+            }
+        }
+        return current.root;
     }
+
 
     /** Read in the NumberTriangle structure from a file.
      *
@@ -109,8 +120,7 @@ public class NumberTriangle {
         InputStream inputStream = NumberTriangle.class.getClassLoader().getResourceAsStream(fname);
         BufferedReader br = new BufferedReader(new InputStreamReader(inputStream));
 
-
-        // TODO define any variables that you want to use to store things
+        List<NumberTriangle> last_line = null;
 
         // will need to return the top of the NumberTriangle,
         // so might want a variable for that.
@@ -118,12 +128,23 @@ public class NumberTriangle {
 
         String line = br.readLine();
         while (line != null) {
-
-            // remove when done; this line is included so running starter code prints the contents of the file
-            System.out.println(line);
-
-            // TODO process the line
-
+            line = line.trim();
+            if (!line.isEmpty()) {
+                String[] numbers = line.split(" ");
+                List<NumberTriangle> currrent_line = new ArrayList<>();
+                for (String number : numbers) {
+                    currrent_line.add(new NumberTriangle(Integer.parseInt(number)));
+                }
+                if (last_line != null) {
+                    for (int i = 0; i < last_line.size(); i++) {
+                        last_line.get(i).setLeft(currrent_line.get(i));
+                        last_line.get(i).setRight(currrent_line.get(i + 1));
+                    }
+                } else {
+                    top = currrent_line.get(0);
+                }
+                last_line = new ArrayList<>(currrent_line);
+            }
             //read the next line
             line = br.readLine();
         }
